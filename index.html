@@ -26,12 +26,12 @@ html,body{margin:0;height:100%}
 body{font-family:'Cairo',system-ui,sans-serif;background:#dfe5ee;color:var(--ink);display:flex;justify-content:center}
 #app{width:100%;max-width:440px;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;max-height:900px;margin:auto;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:500px){#app{border-radius:28px;box-shadow:0 20px 60px #1a2a4a33;height:min(900px,96dvh)}}
-header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px 18px 22px;flex:none;border-radius:0 0 26px 26px}
+header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:14px 16px 22px;flex:none;border-radius:0 0 26px 26px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--brand)}
 .brand b{font-size:17px;font-weight:800;display:block;line-height:1.2}
 .brand small{opacity:.85;font-size:12px}
-.hello{margin-top:12px;font-size:14px;opacity:.95}
+.hello{margin-top:8px;font-size:14px;opacity:.95}
 main{flex:1;overflow-y:auto;padding:14px 14px 90px;margin-top:-14px}
 nav.tabs{position:absolute;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav.tabs button{flex:1;border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;border-radius:12px}
@@ -105,8 +105,10 @@ select,input{font:inherit;font-size:16px;width:100%;padding:10px;border:1.5px so
 .stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat .card{margin:0;text-align:center}
 .stat b{font-size:24px;font-weight:800;color:var(--brand);display:block}
-.roles{display:flex;gap:6px;margin-top:10px}
-.roles button{flex:1;border:0;border-radius:10px;padding:6px 0;font:inherit;font-size:12px;font-weight:700;background:#ffffff26;color:#fff;cursor:pointer}
+.unis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:2px 0 10px}
+.unis .chip{padding:9px 4px;font-size:12px;white-space:normal;text-align:center;line-height:1.3}
+.roles{display:flex;gap:6px;margin-top:8px;justify-content:flex-start}
+.roles button{flex:none;border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:12px;font-weight:700;background:#ffffff26;color:#fff;cursor:pointer}
 .roles button.on{background:#fff;color:var(--brand)}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .kpi .card{margin:0}.kpi b{display:block;font-size:22px;font-weight:800;color:var(--brand)}
@@ -148,7 +150,7 @@ select,input{font:inherit;font-size:16px;width:100%;padding:10px;border:1.5px so
   #app{max-width:1040px}
   main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
   main>*{margin:0!important}
-  main>.chips,main>.seg,main>h2,main>.note,main>.kpi,main>.stat,main>.next{grid-column:1/-1}
+  main>.chips,main>.unis,main>.seg,main>h2,main>.note,main>.kpi,main>.stat,main>.next{grid-column:1/-1}
   .qrbox{max-width:none}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -324,7 +326,7 @@ function renderNav(){
     :`<button data-act="logout">خروج من حساب ${S.role==='owner'?'صاحب الشركة':'الكابتن'}</button>`;
   $('#tabs').innerHTML=tabsFor().map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[i]}</svg></span>${l}</button>`).join('');
 }
-function uniChips(){return `<div class="chips">${Object.entries(UNIS).map(([k,u])=>`<button class="chip ${S.uni===k?'on':''}" data-act="uni" data-v="${k}">${u.name}</button>`).join('')}</div>`}
+function uniChips(){return `<div class="unis">${Object.entries(UNIS).map(([k,u])=>`<button class="chip ${S.uni===k?'on':''}" data-act="uni" data-v="${k}">${u.short}</button>`).join('')}</div>`}
 function pickChips(){return `<div class="chips">${PICKUPS.map((p,i)=>served(S.uni,i)?`<button class="chip ${S.pick===i?'on':''}" data-act="pick" data-v="${i}">${p}</button>`:'').join('')}</div>`}
 
 function seatBlock(t,date,dark){
@@ -630,8 +632,8 @@ function openLogin(){
   document.querySelectorAll('.overlay').forEach(x=>x.remove());
   const o=document.createElement('div');o.className='overlay';o.id='ov';
   o.innerHTML=`<div class="sheet"><div class="row"><b style="font-size:17px">دخول الموظفين</b><button class="chip" data-act="close">✕</button></div>
-   <div class="mute" style="margin-top:10px">الدخول كـ</div><select id="lrole"><option value="driver">كابتن</option><option value="owner">صاحب الشركة</option></select>
-   <div class="mute" style="margin-top:8px">اسم الكابتن (للكباتن فقط)</div><select id="ldrv">${DRIVERS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+   <div class="mute" style="margin-top:10px">الدخول بصفة</div><select id="lrole" data-act="lrole"><option value="driver">كابتن</option><option value="owner">صاحب الشركة</option></select>
+   <div id="ldw"><div class="mute" style="margin-top:8px">اسم الكابتن</div><select id="ldrv">${DRIVERS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></div>
    <div class="mute" style="margin-top:8px">رمز الدخول</div><input id="lcode" type="password" inputmode="numeric" autocomplete="off">
    <button class="btn block" style="margin-top:14px" data-act="dologin">دخول</button></div>`;
   $('#app').appendChild(o);
@@ -670,11 +672,21 @@ function doScan(kind){
   scanRes=r;toast(r.ok?'تم تسجيل الركوب ✓':'مرفوض: '+r.why,r.ok?'ok':'bad');render();
 }
 
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lcode'){const b=document.querySelector('[data-act=dologin]');if(b)b.click()}});
 document.addEventListener('click',e=>{
+  if(e.target.classList&&e.target.classList.contains('overlay')){e.target.remove();return}
   const el=e.target.closest('[data-act]');if(!el)return;
   const a=el.dataset.act,v=el.dataset.v;
   if(['grant','revoke','rent','unrent','reset'].includes(a)&&!AUTH.owner)return toast('هذه الصلاحية لصاحب الشركة فقط','bad');
-  if(a==='tab'){S.tab=v;render();$('#view').scrollTop=0}
+  if(a==='tab'){
+    S.tab=v;
+    /* لو رحلات اليوم كلها انطلقت نفتح على رحلات بكرة بدل ما نعرض قائمة كلها «انطلقت» */
+    if(v==='trips'&&S.role==='student'){
+      const left0=TRIPS.some(t=>t.u===S.uni&&t.pi===S.pick&&t.dir===S.dir&&okOn(t,dayISO(0))&&t.dep>nowMin());
+      S.day=left0?0:1;
+    }
+    render();$('#view').scrollTop=0;
+  }
   else if(a==='uni'){S.uni=v;render()}
   else if(a==='pick'){S.pick=+v;render()}
   else if(a==='dir'){S.dir=v;render()}
@@ -730,6 +742,7 @@ document.addEventListener('change',e=>{
   if(['assign','price'].includes(a)&&!AUTH.owner)return;
   if(a==='scantrip'){scanTrip=el.value;scanRes=null;render()}
   else if(a==='assign'){S.assign[el.dataset.bus]=+el.value;toast('تم تعيين الكابتن ✓','ok');render()}
+  else if(a==='lrole'){const d=$('#ldw');if(d)d.style.display=el.value==='driver'?'':'none'}
   else if(a==='drv'){S.driver=+el.value;render()}
   else if(a==='price'){S.prices[el.dataset.k]=Math.max(0,+el.value||0);toast('تم تحديث السعر ✓','ok');render()}
 });
