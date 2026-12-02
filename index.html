@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أولاد أبو حسن – باصات الجامعات</title>
+<meta name="description" content="تطبيق أولاد أبو حسن لباصات الجامعات: مواعيد الرحلات، حجز المقاعد، الباركود والاشتراكات.">
+<meta name="theme-color" content="#0b5d3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أولاد أبو حسن">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b5d3b'/%3E%3Crect x='12' y='16' width='40' height='28' rx='7' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M12 30h40M22 44v6M42 44v6' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<style>
+:root{
+  --bg:#f3f5f9; --card:#fff; --ink:#14213d; --mute:#6b7690; --line:#e5e9f2;
+  --brand:#0b5d3b; --brand2:#12805a; --accent:#f4a300; --ok:#14935f; --warn:#e08a00; --bad:#d63f3f;
+  --r:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'Cairo',system-ui,sans-serif;background:#dfe5ee;color:var(--ink);display:flex;justify-content:center}
+#app{width:100%;max-width:440px;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;max-height:900px;margin:auto;background:var(--bg);position:relative;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:500px){#app{border-radius:28px;box-shadow:0 20px 60px #1a2a4a33;height:min(900px,96dvh)}}
+header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:18px 18px 22px;flex:none;border-radius:0 0 26px 26px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--brand)}
+.brand b{font-size:17px;font-weight:800;display:block;line-height:1.2}
+.brand small{opacity:.85;font-size:12px}
+.hello{margin-top:12px;font-size:14px;opacity:.95}
+main{flex:1;overflow-y:auto;padding:14px 14px 90px;margin-top:-14px}
+nav.tabs{position:absolute;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav.tabs button{flex:1;border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;cursor:pointer;border-radius:12px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--brand)}
+nav.tabs button.on .ic{background:#e3f4ec}
+.ic{padding:4px 14px;border-radius:14px;display:grid;place-items:center}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #1a2a4a0d}
+h2{font-size:16px;margin:4px 2px 10px;font-weight:800}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.seg{display:flex;background:#e6ebf3;border-radius:12px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;font:inherit;font-weight:700;font-size:13px;padding:8px;border-radius:10px;color:var(--mute);cursor:pointer}
+.seg button.on{background:#fff;color:var(--brand);box-shadow:0 1px 4px #0001}
+.btn{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 16px;border-radius:12px;cursor:pointer}
+.btn.alt{background:#e3f4ec;color:var(--brand)}
+.btn.warn{background:var(--accent);color:#2b1d00}
+.btn:disabled{background:#cfd5e1;color:#fff;cursor:not-allowed}
+.btn.block{width:100%;padding:12px}
+.next{background:linear-gradient(135deg,#102a43,#1d4e6e);color:#fff}
+.next .lbl{font-size:12px;opacity:.8}
+.next .time{font-size:38px;font-weight:800;line-height:1.1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mute{color:var(--mute);font-size:12px}
+.bar{height:8px;background:#e6ebf3;border-radius:6px;overflow:hidden}
+.next .bar{background:#ffffff30}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pill.ok{background:#dff5ea;color:var(--ok)}.pill.warn{background:#fff0d4;color:var(--warn)}.pill.bad{background:#fde3e3;color:var(--bad)}.pill.gray{background:#e9edf4;color:var(--mute)}
+.trip{display:flex;gap:12px;align-items:stretch}
+.trip .t{min-width:62px;text-align:center;border-inline-end:2px dashed var(--line);padding-inline-end:12px;display:flex;flex-direction:column;justify-content:center}
+.trip .t b{font-size:21px;font-weight:800;line-height:1.1}
+.trip .t span{font-size:11px;color:var(--mute)}
+.trip .m{flex:1;min-width:0}
+.trip .m .rt{font-weight:700;font-size:14px}
+.trip.past{opacity:.5}
+.qrbox{background:#fff;border-radius:22px;padding:18px;text-align:center}
+.qrwrap{width:218px;height:218px;margin:10px auto;padding:10px;border:3px solid var(--brand);border-radius:18px;display:grid;place-items:center;background:#fff}
+.qrwrap svg{width:100%;height:100%}
+.qrwrap.dead{opacity:.25}
+.timer{height:5px;background:#e6ebf3;border-radius:5px;overflow:hidden;width:218px;margin:0 auto}
+.timer i{display:block;height:100%;background:var(--accent);transition:width 1s linear}
+.plan{border:2px solid var(--line);position:relative}
+.plan.best{border-color:var(--accent)}
+.plan .tag{position:absolute;top:-11px;inset-inline-start:14px;background:var(--accent);color:#2b1d00;font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px}
+.price{font-size:28px;font-weight:800;color:var(--brand)}
+.price small{font-size:13px;color:var(--mute);font-weight:600}
+ul.f{margin:8px 0 12px;padding:0;list-style:none;font-size:13px}
+ul.f li{padding:3px 0 3px 0}
+ul.f li::before{content:"✓";color:var(--ok);font-weight:800;margin-inline-end:8px}
+.log{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:center}
+.log:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.dot.bad{background:var(--bad)}
+.overlay{position:absolute;inset:0;background:#0a142866;z-index:20;display:flex;align-items:flex-end}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet{max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.pay{display:flex;gap:8px;margin:10px 0 14px}
+.pay button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.pay button.on{border-color:var(--brand);background:#e3f4ec;color:var(--brand)}
+#toast{position:absolute;top:14px;inset-inline:16px;background:#14213d;color:#fff;padding:11px 14px;border-radius:14px;font-size:13px;font-weight:600;z-index:50;opacity:0;transform:translateY(-12px);transition:.25s;pointer-events:none;text-align:center}
+#toast.show{opacity:1;transform:none}
+#toast.bad{background:var(--bad)}#toast.ok{background:var(--ok)}
+main{-webkit-overflow-scrolling:touch}
+select,input{font:inherit;font-size:16px;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.scanres{border-radius:16px;padding:14px;margin-top:10px;font-weight:700}
+.scanres.ok{background:#dff5ea;color:#0b6b43}.scanres.bad{background:#fde3e3;color:#9c2b2b}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat .card{margin:0;text-align:center}
+.stat b{font-size:24px;font-weight:800;color:var(--brand);display:block}
+.roles{display:flex;gap:6px;margin-top:10px}
+.roles button{flex:1;border:0;border-radius:10px;padding:6px 0;font:inherit;font-size:12px;font-weight:700;background:#ffffff26;color:#fff;cursor:pointer}
+.roles button.on{background:#fff;color:var(--brand)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi .card{margin:0}.kpi b{display:block;font-size:22px;font-weight:800;color:var(--brand)}
+.note{font-size:11px;color:var(--mute);text-align:center;margin:10px 0}
+
+/* ===== موبايل صغير ===== */
+@media(max-width:360px){
+  header.top{padding:14px 12px 18px}
+  main{padding:12px 10px 90px}
+  .brand small{font-size:10px}
+  .next .time{font-size:32px}
+  .trip .t{min-width:54px;padding-inline-end:8px}
+  .price{font-size:24px}
+  nav.tabs button{font-size:10px}
+  .ic{padding:4px 8px}
+}
+/* ===== موبايل أفقي / شاشة قصيرة ===== */
+@media(max-height:520px){
+  header.top{padding:8px 14px 12px}
+  .hello,.brand small{display:none}
+  .roles{margin-top:6px}
+  main{padding-bottom:70px}
+  nav.tabs button{flex-direction:row;justify-content:center;gap:6px;padding:4px 0}
+  nav.tabs .ic{padding:2px 6px}
+  .qrwrap{width:170px;height:170px}.timer{width:170px}
+}
+/* ===== تابلت ===== */
+@media(min-width:700px){
+  #app{max-width:760px;height:min(960px,96dvh)}
+  header.top{padding:22px 28px 26px}
+  main{padding:18px 24px 100px}
+  .sheet{max-width:520px;margin:0 auto}
+  .overlay{align-items:center}
+  .sheet{border-radius:24px}
+}
+/* ===== كمبيوتر ===== */
+@media(min-width:1000px){
+  body{align-items:center}
+  #app{max-width:1040px}
+  main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+  main>*{margin:0!important}
+  main>.chips,main>.seg,main>h2,main>.note,main>.kpi,main>.stat,main>.next{grid-column:1/-1}
+  .qrbox{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="toast"></div>
+  <header class="top">
+    <div class="brand">
+      <div class="logo"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 11h18M7 17v2M17 17v2"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/></svg></div>
+      <div><b>أولاد أبو حسن</b><small>باصات الجامعات – الدلتا · المنصورة الجديدة · الأهلية</small></div>
+    </div>
+    <div class="hello" id="hello"></div>
+    <div class="roles" id="roles"></div>
+  </header>
+  <main id="view"></main>
+  <nav class="tabs" id="tabs"></nav>
+</div>
+
+<script>
+/* ============ بيانات ثابتة ============ */
+const UNIS = {
+  delta:  {name:'جامعة الدلتا',            short:'الدلتا',   campus:'حرم جمصة'},
+  newman: {name:'جامعة المنصورة الجديدة',  short:'المنصورة الجديدة', campus:'جمصة'},
+  ahlia:  {name:'جامعة المنصورة الأهلية',  short:'المنصورة الأهلية',  campus:'جمصة'}
+};
+const PICKUPS = ['الزعفران – كفر الشيخ','بيلا – كفر الشيخ','الحامول – كفر الشيخ'];
+const AM = [420,450,480,510,540];          // 7:00 → 9:00 كل نصف ساعة (التحرك للجامعة)
+const PM = [720,780,840,900,960,1020];     // 12:00 → 5:00 كل ساعة (الخروج من الجامعة)
+const PLANS = {
+  daily:  {name:'اشتراك يومي',  price:200,  days:1,   desc:'تذكرة يوم واحد',        feats:['رحلتان في نفس اليوم (ذهاب + عودة)','بدون التزام','يُفعَّل فوراً بعد الدفع']},
+  monthly:{name:'اشتراك شهري',  price:1800, days:30,  desc:'٣٠ يوماً',               feats:['رحلات غير محدودة لمدة ٣٠ يوم','حجز مقعد مسبق في أي رحلة','تغيير خط السير مرة واحدة']},
+  term:   {name:'اشتراك ترم',   price:6500, days:120, desc:'ترم دراسي كامل (١٢٠ يوم)', feats:['رحلات غير محدودة طوال الترم','أولوية الحجز في أوقات الذروة','سعر ثابت طوال الترم']}
+};
+const DAY = 864e5;
+
+/* ============ حالة التطبيق ============ */
+const KEY='abh-bus-v1';
+const defState = ()=>({tab:'home',uni:'delta',pick:0,dir:'to',day:0,
+  student:{name:'محمود أحمد',id:'DU-2026-41873'},
+  sub:null,bookings:[],scans:[],pay:'vodafone',going:{}});
+let S; try{S=JSON.parse(localStorage.getItem(KEY))||defState()}catch(e){S=defState()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+S.role=S.role||'student';S.prices=S.prices||{};S.assign=S.assign||{};S.status=S.status||{};S.driver=S.driver||0;S.going=S.going||{};S.free=S.free||[];
+const price=k=>S.prices[k]??PLANS[k].price;
+/* الدخول: التطبيق يفتح دائماً على شاشة الطالب. الكابتن وصاحب الشركة يحتاجان رمز دخول.
+   (رموز تجريبية للعرض فقط – في النسخة الحقيقية يتم التحقق من الخادم وليس من الصفحة) */
+const AUTH={driver:false,owner:false};
+/* الرموز غير مكتوبة في الملف، المحفوظ فقط بصمتها (SHA-256) */
+const PASSH={driver:'335fba625a9dc9ee1915e5c3850af55a99adc43bf8c1da7c13a1dc54c8d68c7a',owner:'6a4ee0e25b57682796425b0d15ac6a71894ce2258e1cda9c83bca5ba7f1389fd'};
+function sha256js(msg){
+  const b=new TextEncoder().encode(msg),l=b.length,K=[],H=[],fr=x=>((x-Math.floor(x))*4294967296)>>>0;
+  for(let n=2,c=0;c<64;n++){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}if(p){if(c<8)H[c]=fr(Math.sqrt(n));K[c]=fr(Math.cbrt(n));c++}}
+  const nb=((l+9+63)>>6)<<6,w=new Uint8Array(nb);w.set(b);w[l]=0x80;
+  const dv=new DataView(w.buffer);dv.setUint32(nb-4,(l*8)>>>0);dv.setUint32(nb-8,Math.floor(l*8/4294967296));
+  const W=new Uint32Array(64),R=(x,n)=>(x>>>n)|(x<<(32-n));
+  for(let o=0;o<nb;o+=64){
+    for(let i=0;i<16;i++)W[i]=dv.getUint32(o+i*4);
+    for(let i=16;i<64;i++){const a=W[i-15],c=W[i-2];W[i]=(W[i-16]+(R(a,7)^R(a,18)^(a>>>3))+W[i-7]+(R(c,17)^R(c,19)^(c>>>10)))>>>0}
+    let[a,bb,cc,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){
+      const t1=(h+(R(e,6)^R(e,11)^R(e,25))+((e&f)^(~e&g))+K[i]+W[i])>>>0;
+      const t2=((R(a,2)^R(a,13)^R(a,22))+((a&bb)^(a&cc)^(bb&cc)))>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=cc;cc=bb;bb=a;a=(t1+t2)>>>0;
+    }
+    [a,bb,cc,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)>>>0);
+  }
+  return H.map(x=>x.toString(16).padStart(8,'0')).join('');
+}
+const sha=async(role,code)=>{
+  const m='abh-bus-2026:'+role+':'+code;
+  if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(m));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  return sha256js(m);
+};
+S.role='student';
+
+/* ============ أدوات ============ */
+const $=s=>document.querySelector(s);
+const nf=n=>Number(n).toLocaleString('ar-EG');
+const pad=n=>String(n).padStart(2,'0');
+const isoD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayISO=off=>isoD(new Date(Date.now()+off*DAY));
+const fmtMin=m=>{const h=Math.floor(m/60)%24,mm=m%60,ap=h>=12?'م':'ص';const h12=h%12||12;return nf(h12)+':'+(mm<10?'٠':'')+nf(mm)+' '+ap};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const fmtDT=ts=>{const d=new Date(ts);return d.toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+' – '+d.toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})};
+const hash=s=>{let x=7;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
+function toast(msg,type=''){const t=$('#toast');t.textContent=msg;t.className='show '+type;clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
+
+/* خط الحامول يخدم جامعة الدلتا فقط */
+const served=(u,pi)=>pi!==2||u==='delta';
+/* ============ توليد الرحلات ============ */
+function buildTrips(){
+  const out=[];let k=0;
+  /* الأسطول: أتوبيسان (٥٠ مقعد) لأكبر خطين، والباقي ميكروباصات (١٤ مقعد) */
+  for(const u in UNIS) PICKUPS.forEach((p,pi)=>{
+    if(!served(u,pi))return;
+    const veh=++k;
+    ['to','from'].forEach(dir=>{
+      (dir==='to'?AM:PM).forEach((base,i)=>{
+        const dep=base;
+        const id=`${u}-${pi}-${dir}-${i}`;
+        const h=hash(id);
+        out.push({id,u,pi,dir,dep,dur:45+pi*8,bus:veh,cap:veh<=2?50:14});
+      });
+    });
+  });
+  return out;
+}
+const TRIPS=buildTrips();
+/* ===== الباصات المستأجرة (ليوم محدد) ===== */
+S.rentals=S.rentals||[];
+const okOn=(t,d)=>!t.rental||t.date===d;
+const vtype=c=>c>=40?'أتوبيس':c>=20?'ميني باص':'ميكروباص';
+const busLbl=t=>t.rental?'باص مستأجر':'باص '+Number(t.bus).toLocaleString('ar-EG');
+const rentalTrip=r=>({id:'R'+r.id,rental:true,date:r.date,u:r.u,pi:r.pi,dir:r.dir,dep:r.dep,dur:45+r.pi*8,bus:r.bus,cap:r.cap,vendor:r.vendor,cost:r.cost});
+S.rentals.forEach(r=>TRIPS.push(rentalTrip(r)));
+const tripById=id=>TRIPS.find(t=>t.id===id);
+const seatKey=(t,date)=>t.id+'@'+date;
+function taken(t,date){
+  const base=Math.min(t.cap,Math.floor(t.cap*(0.3+(hash(seatKey(t,date))%66)/100)));
+  const mine=S.bookings.filter(b=>b.trip===t.id&&b.date===date).length;
+  const scanned=S.scans.filter(s=>s.trip===t.id&&s.date===date&&s.ok&&s.kind!=='out'&&!s.booked).length;
+  return Math.min(t.cap,base+mine+scanned);
+}
+const left=(t,date)=>t.cap-taken(t,date);
+const route=t=>t.dir==='to'?`${PICKUPS[t.pi]}  ←  ${UNIS[t.u].short}`:`${UNIS[t.u].short}  ←  ${PICKUPS[t.pi]}`;
+function seatInfo(n,cap){
+  const pct=Math.round(n/cap*100);
+  if(n===0)return{cls:'bad',txt:'مكتمل',col:'#d63f3f',pct:100};
+  if(n<=5)return{cls:'bad',txt:`آخر ${nf(n)} مقاعد`,col:'#d63f3f',pct};
+  if(n<=15)return{cls:'warn',txt:`متبقي ${nf(n)} مقعد`,col:'#e08a00',pct};
+  return{cls:'ok',txt:`متبقي ${nf(n)} مقعد`,col:'#14935f',pct};
+}
+
+/* ============ الاشتراك ============ */
+function subActive(){
+  if(!S.sub)return null;
+  const today=dayISO(0);
+  return today>=S.sub.start&&today<=S.sub.end?S.sub:null;
+}
+function daysLeft(){const s=subActive();if(!s)return 0;return Math.round((new Date(s.end+'T23:59:59')-new Date())/DAY)+ (0)}
+function subscribe(plan){
+  const p=PLANS[plan],start=dayISO(0),end=dayISO(p.days-1);
+  S.sub={plan,start,end,uni:S.uni,paid:price(plan),at:Date.now(),pay:S.pay};
+  save();
+}
+function canBook(t,date){
+  const s=subActive();
+  if(!s)return{ok:false,msg:'لازم يكون عندك اشتراك فعّال الأول'};
+  if(date>s.end||date<s.start)return{ok:false,msg:'اشتراكك لا يغطي هذا اليوم'};
+  if(s.plan==='daily'&&S.bookings.filter(b=>b.date===date).length>=2)return{ok:false,msg:'الاشتراك اليومي يشمل رحلتين فقط'};
+  return{ok:true};
+}
+
+/* ============ الواجهة ============ */
+const ICONS={
+  home:'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>',
+  bus:'<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 11h18M7 17v2M17 17v2"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v4"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+  scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M4 12h16"/>'
+};
+const TABSBY={
+  student:[['home','الرئيسية','home'],['trips','المواعيد','bus'],['qr','الباركود','qr'],['plans','الاشتراكات','card']],
+  driver:[['dtrips','رحلاتي','bus'],['admin','المسح','scan'],['dpax','الركاب','qr']],
+  owner:[['odash','لوحة التحكم','home'],['ofleet','الأسطول','bus'],['orent','مؤجرة','bus'],['ofree','مجاني','qr'],['oprices','الأسعار','card']]
+};
+const tabsFor=()=>TABSBY[S.role];
+function renderNav(){
+  $('#roles').innerHTML=S.role==='student'
+    ?`<button data-act="login">🔒 دخول الكباتن والإدارة</button>`
+    :`<button data-act="logout">خروج من حساب ${S.role==='owner'?'صاحب الشركة':'الكابتن'}</button>`;
+  $('#tabs').innerHTML=tabsFor().map(([k,l,i])=>`<button class="${S.tab===k?'on':''}" data-act="tab" data-v="${k}"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[i]}</svg></span>${l}</button>`).join('');
+}
+function uniChips(){return `<div class="chips">${Object.entries(UNIS).map(([k,u])=>`<button class="chip ${S.uni===k?'on':''}" data-act="uni" data-v="${k}">${u.name}</button>`).join('')}</div>`}
+function pickChips(){return `<div class="chips">${PICKUPS.map((p,i)=>served(S.uni,i)?`<button class="chip ${S.pick===i?'on':''}" data-act="pick" data-v="${i}">${p}</button>`:'').join('')}</div>`}
+
+function seatBlock(t,date,dark){
+  const n=left(t,date),si=seatInfo(n,t.cap);
+  return `<div class="row" style="margin-bottom:5px"><span class="${dark?'':'pill '+si.cls}" style="${dark?'font-weight:700;font-size:13px':''}">${si.txt}</span><span class="${dark?'':'mute'}" style="${dark?'font-size:12px;opacity:.8':''}">${nf(t.cap-n)} / ${nf(t.cap)} راكب</span></div>
+  <div class="bar"><i style="width:${si.pct}%;background:${dark?'#ffd166':si.col}"></i></div>`;
+}
+
+function dayTimes(){
+  const d=dayISO(0),ok=S.scans.filter(x=>x.ok&&x.date===d);
+  const ins=ok.filter(x=>x.kind!=='out'),outs=ok.filter(x=>x.kind==='out');
+  const tm=x=>x?new Date(x.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'—';
+  return `<b>دخولك وخروجك اليوم</b><div class="stat" style="margin-top:10px">
+    <div class="card" style="background:var(--bg);box-shadow:none"><span class="mute">دخول (ركوب)</span><b>${tm(ins[0])}</b></div>
+    <div class="card" style="background:var(--bg);box-shadow:none"><span class="mute">خروج (نزول)</span><b>${tm(outs[outs.length-1])}</b></div></div>`;
+}
+function drawBarcode(){
+  const el=document.getElementById('bc');
+  if(el&&typeof JsBarcode!=='undefined')try{JsBarcode(el,S.student.id,{format:'CODE128',height:56,width:1.6,displayValue:true,fontSize:13,margin:0})}catch(e){}
+}
+function viewHome(){
+  const now=nowMin();
+  const candsOn=d=>TRIPS.filter(t=>t.u===S.uni&&t.pi===S.pick&&t.dir==='to'&&okOn(t,d)).sort((a,b)=>a.dep-b.dep);
+  let date=dayISO(0),nxt=candsOn(date).find(t=>t.dep>now);
+  if(!nxt){date=dayISO(1);nxt=candsOn(date)[0]}
+  const sub=subActive();
+  const booked=S.bookings.find(b=>b.trip===nxt.id&&b.date===date);
+  const todayB=S.bookings.filter(b=>b.date===dayISO(0)).length;
+  return `
+  ${uniChips()}
+  <div class="card next">
+    <div class="row"><span class="lbl">أقرب رحلة ${date===dayISO(0)?'اليوم':'بكرة'} من</span><span class="pill" style="background:#ffffff26">${nxt.rental?'باص إضافي مستأجر':'باص رقم '+nf(nxt.bus)}</span></div>
+    <div style="font-weight:700;margin:2px 0 6px">${PICKUPS[S.pick]}</div>
+    <div class="time">${fmtMin(nxt.dep)}</div>
+    <div class="lbl" style="margin:2px 0 12px">الوصول التقريبي ${fmtMin(nxt.dep+nxt.dur)} إلى ${UNIS[S.uni].name}</div>
+    ${seatBlock(nxt,date,true)}
+    <button class="btn warn block" style="margin-top:14px" data-act="book" data-v="${nxt.id}|${date}" ${booked||left(nxt,date)===0?'disabled':''}>${booked?'✓ تم حجز مقعدك':left(nxt,date)===0?'الرحلة مكتملة':'احجز مقعدي'}</button>
+  </div>
+  <div class="card">
+    <div class="row"><b>هتروح الجامعة النهاردة؟</b>${S.going[dayISO(0)]===undefined?'<span class="pill gray">لم تحدد</span>':S.going[dayISO(0)]?'<span class="pill ok">رايح</span>':'<span class="pill bad">مش رايح</span>'}</div>
+    <div class="mute" style="margin:2px 0 10px">بيساعدنا نجهّز عدد الباصات المناسب</div>
+    <div class="seg" style="margin:0"><button class="${S.going[dayISO(0)]===true?'on':''}" data-act="going" data-v="1">✓ آه، رايح</button><button class="${S.going[dayISO(0)]===false?'on':''}" data-act="going" data-v="0">✕ لا، مش رايح</button></div>
+  </div>
+  <div class="card">${dayTimes()}</div>
+  <h2>موقف الركوب بتاعك</h2>
+  ${pickChips()}
+  <div class="card">
+    ${sub?`<div class="row"><div><b>${PLANS[sub.plan].name}${sub.free?' 🎁 مجاني':''}</b><div class="mute">ينتهي ${new Date(sub.end).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} · متبقي ${nf(daysLeft())} يوم</div></div><span class="pill ok">فعّال</span></div>`
+    :`<div class="row"><div><b>مفيش اشتراك فعّال</b><div class="mute">اشترك علشان تحجز وتركب بالباركود</div></div><button class="btn" data-act="tab" data-v="plans">اشترك</button></div>`}
+  </div>
+  <div class="stat">
+    <div class="card"><b>${nf(todayB)}</b><span class="mute">حجوزاتك اليوم</span></div>
+    <div class="card"><b>${nf(S.scans.filter(s=>s.ok).length)}</b><span class="mute">مرات ركوب مسجّلة</span></div>
+  </div>
+  <div class="note">الأسعار والمواعيد في هذا العرض تجريبية ويحددها مكتب أولاد أبو حسن</div>`;
+}
+
+function viewTrips(){
+  const date=dayISO(S.day),now=nowMin();
+  const list=TRIPS.filter(t=>t.u===S.uni&&t.pi===S.pick&&t.dir===S.dir&&okOn(t,date)).sort((a,b)=>a.dep-b.dep);
+  return `
+  ${uniChips()}
+  <div class="seg">
+    <button class="${S.dir==='to'?'on':''}" data-act="dir" data-v="to">ذهاب للجامعة</button>
+    <button class="${S.dir==='from'?'on':''}" data-act="dir" data-v="from">عودة من الجامعة</button>
+  </div>
+  <div class="seg">
+    <button class="${S.day===0?'on':''}" data-act="day" data-v="0">اليوم</button>
+    <button class="${S.day===1?'on':''}" data-act="day" data-v="1">بكرة</button>
+    <button class="${S.day===2?'on':''}" data-act="day" data-v="2">بعد بكرة</button>
+  </div>
+  ${pickChips()}
+  ${list.map(t=>{
+    const past=S.day===0&&t.dep<=now;
+    const b=S.bookings.find(x=>x.trip===t.id&&x.date===date);
+    const n=left(t,date);
+    return `<div class="card trip ${past?'past':''}">
+      <div class="t"><b>${fmtMin(t.dep).split(' ')[0]}</b><span>${fmtMin(t.dep).split(' ')[1]}</span></div>
+      <div class="m">
+        <div class="rt">${route(t)}</div>
+        <div class="mute" style="margin:2px 0 8px">${t.rental?'🚌 باص إضافي مستأجر':'باص '+nf(t.bus)} · ${vtype(t.cap)} · ${nf(t.dur)} دقيقة</div>
+        ${seatBlock(t,date,false)}
+        <div style="margin-top:10px">${past?'<span class="pill gray">انطلقت</span>':b?'<span class="pill ok">✓ محجوز لك</span> <button class="chip" style="padding:3px 10px" data-act="cancel" data-v="'+t.id+'|'+date+'">إلغاء</button>':`<button class="btn" style="padding:7px 18px" data-act="book" data-v="${t.id}|${date}" ${n===0?'disabled':''}>${n===0?'مكتملة':'احجز مقعد'}</button>`}</div>
+      </div>
+    </div>`}).join('')}
+  <div class="note">عدد المقاعد المتاحة بيتحدّث لحظياً مع كل حجز ومسح باركود</div>`;
+}
+
+let qrTick=null;
+function qrPayload(){
+  const s=subActive(),slot=Math.floor(Date.now()/30000);
+  return ['ABH',S.student.id,s?s.plan:'none',s?s.end:'-',(hash(S.student.id+slot)%1e6).toString(36)].join('|');
+}
+function qrSvg(){
+  if(typeof qrcode==='undefined')return `<div class="mute">${qrPayload()}</div>`;
+  const q=qrcode(0,'M');q.addData(qrPayload());q.make();return q.createSvgTag({cellSize:6,margin:0,scalable:true});
+}
+function viewQR(){
+  const s=subActive();
+  const today=dayISO(0);
+  const mine=S.bookings.filter(b=>b.date>=today).sort((a,b)=>a.date.localeCompare(b.date));
+  return `
+  <div class="qrbox card">
+    <b style="font-size:17px">${S.student.name}</b>
+    <div class="mute">${S.student.id} · ${UNIS[s?s.uni:S.uni].name}</div>
+    <div class="qrwrap ${s?'':'dead'}" id="qrwrap">${qrSvg()}</div>
+    <div class="timer"><i id="qtimer" style="width:100%"></i></div>
+    <div style="margin:16px auto 0;max-width:260px;${s?'':'opacity:.25'}"><svg id="bc" style="width:100%"></svg></div>
+    <div class="mute" style="margin-top:6px">${s?'الباركود بيتجدد كل ٣٠ ثانية لمنع مشاركته · وريه للمشرف عند الركوب':'اشترك أولاً لتفعيل الباركود'}</div>
+    <div style="margin-top:10px">${s?`<span class="pill ok">${PLANS[s.plan].name} · فعّال حتى ${new Date(s.end).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</span>`:`<button class="btn" data-act="tab" data-v="plans">اشترك الآن</button>`}</div>
+  </div>
+  <div class="card">${dayTimes()}</div>
+  <h2>حجوزاتي القادمة</h2>
+  <div class="card">${mine.length?mine.map(b=>{const t=tripById(b.trip);return `<div class="log"><div style="flex:1"><b>${fmtMin(t.dep)}</b> · ${route(t)}<div class="mute">${b.date===today?'اليوم':new Date(b.date).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})} · باص ${nf(t.bus)}</div></div></div>`}).join(''):'<div class="mute">مفيش حجوزات. احجز من صفحة المواعيد.</div>'}</div>
+  <h2>سجل الركوب (وقت تسجيل الباركود)</h2>
+  <div class="card">${S.scans.length?S.scans.slice().reverse().slice(0,12).map(x=>{const t=tripById(x.trip);return `<div class="log"><span class="dot ${x.ok?'':'bad'}"></span><div style="flex:1"><b>${x.ok?(x.kind==='out'?'تسجيل خروج (نزول)':'تسجيل دخول (ركوب)'):'مرفوض – '+x.why}</b><div class="mute">${fmtDT(x.ts)}</div><div class="mute">${t?fmtMin(t.dep)+' · باص '+nf(t.bus):''}</div></div></div>`}).join(''):'<div class="mute">لسه ماسجلتش ركوب. جرّب «المشرف» لمحاكاة مسح الباركود.</div>'}</div>`;
+}
+function startQrTimer(){
+  clearInterval(qrTick);
+  if(S.tab!=='qr')return;
+  qrTick=setInterval(()=>{
+    if(S.tab!=='qr'){clearInterval(qrTick);return}
+    const sec=30-(Math.floor(Date.now()/1000)%30);
+    const bar=$('#qtimer');if(bar)bar.style.width=(sec/30*100)+'%';
+    if(sec===30){const w=$('#qrwrap');if(w)w.innerHTML=qrSvg()}
+  },1000);
+}
+
+function viewPlans(){
+  const s=subActive();
+  const cur=s?`<div class="card" style="background:#e3f4ec"><div class="row"><div><b>اشتراكك الحالي: ${PLANS[s.plan].name}${s.free?' – 🎁 مجاني من الإدارة':''}</b><div class="mute">من ${new Date(s.start).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} إلى ${new Date(s.end).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} · ${UNIS[s.uni].name}</div></div><span class="pill ok">فعّال</span></div></div>`:'';
+  return `${cur}<h2>اختر الاشتراك المناسب</h2>${uniChips()}
+  ${Object.entries(PLANS).map(([k,p])=>`<div class="card plan ${k==='monthly'?'best':''}">
+    ${k==='monthly'?'<span class="tag">الأكثر اختياراً</span>':''}
+    <div class="row"><b style="font-size:16px">${p.name}</b><span class="mute">${p.desc}</span></div>
+    <div class="price">${nf(price(k))} <small>جنيه</small></div>
+    <ul class="f">${p.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
+    <button class="btn block" data-act="buy" data-v="${k}">اشترك – ${p.name.replace('اشتراك ','')}</button>
+  </div>`).join('')}
+  <div class="note">الدفع تجريبي في هذا العرض – لا يتم خصم أي مبلغ فعلي</div>`;
+}
+
+let scanTrip=null,scanRes=null;
+function viewAdmin(){
+  const date=dayISO(0);
+  const opts=TRIPS.filter(t=>t.u===S.uni&&t.pi===S.pick&&okOn(t,date)).sort((a,b)=>a.dir.localeCompare(b.dir)||a.dep-b.dep);
+  if(!scanTrip||!tripById(scanTrip)||tripById(scanTrip).u!==S.uni||tripById(scanTrip).pi!==S.pick)scanTrip=opts[0].id;
+  const t=tripById(scanTrip);
+  return `
+  <div class="card" style="background:#fff8e6"><b>شاشة المشرف / الكابتن</b><div class="mute">في التطبيق الفعلي دي شاشة منفصلة بكاميرا تقرأ الباركود. هنا تقدر تجرّب مسح باركود الطالب.</div></div>
+  ${uniChips()}${pickChips()}
+  <div class="card">
+    <div class="mute" style="margin-bottom:6px">الرحلة الحالية</div>
+    <select data-act="scantrip">${opts.map(o=>`<option value="${o.id}" ${o.id===scanTrip?'selected':''}>${o.dir==='to'?'ذهاب':'عودة'} – ${fmtMin(o.dep)} – باص ${nf(o.bus)}</option>`).join('')}</select>
+    <div style="margin-top:12px">${seatBlock(t,date,false)}</div>
+    <div class="row" style="margin-top:12px;gap:8px"><button class="btn block" data-act="scan" data-v="in">📷 تسجيل دخول</button><button class="btn warn block" data-act="scan" data-v="out">📷 تسجيل خروج</button></div>
+    <div class="mute" style="margin-top:6px;text-align:center">مسح باركود: ${S.student.name}</div>
+    ${scanRes?`<div class="scanres ${scanRes.ok?'ok':'bad'}">${scanRes.ok?'✓ مسموح بالركوب':'✗ مرفوض'}<div style="font-weight:600;font-size:13px">${scanRes.msg}</div></div>`:''}
+  </div>
+  <div class="card"><div class="mute">آخر عمليات المسح</div>${S.scans.length?S.scans.slice().reverse().slice(0,5).map(x=>`<div class="log"><span class="dot ${x.ok?'':'bad'}"></span><div style="flex:1">${S.student.name}<div class="mute">${fmtDT(x.ts)}</div></div><span class="pill ${x.ok?'ok':'bad'}">${x.ok?'تم':'رفض'}</span></div>`).join(''):'<div class="mute" style="margin-top:6px">لا يوجد</div>'}</div>`;
+}
+
+/* ============ شاشات الكابتن ============ */
+const DRIVERS=['كابتن حسن علي','كابتن سيد محمود','كابتن إبراهيم صلاح','كابتن عادل فتحي','كابتن رمضان جمعة','كابتن محمد عبده','كابتن طارق فؤاد'];
+const NAMES=['أحمد سمير','منى خالد','يوسف علي','سارة محمود','عمر حسن','هبة إبراهيم','كريم صلاح','نور الدين','ياسمين فتحي','مصطفى رمضان','دينا عادل','إسلام جمعة','آية سعيد','رنا طارق','بلال عصام','ملك أشرف'];
+const drvOf=bus=>S.assign[bus]??((bus-1)%DRIVERS.length);
+const BUSES=(()=>{const m={};TRIPS.filter(t=>!t.rental).forEach(t=>{(m[t.bus]=m[t.bus]||{bus:t.bus,cap:t.cap,trips:[]}).trips.push(t)});return Object.values(m).sort((a,b)=>a.bus-b.bus)})();
+const stKey=(t,d)=>t.id+'@'+d;
+function viewDTrips(){
+  const date=dayISO(0),now=nowMin();
+  const mine=TRIPS.filter(t=>drvOf(t.bus)===S.driver&&okOn(t,date)).sort((a,b)=>a.dep-b.dep);
+  let todo=mine.filter(t=>t.dep+t.dur>now||S.status[stKey(t,date)]==='started').slice(0,8);
+  if(!todo.length)todo=mine.slice(0,8); /* بعد انتهاء اليوم: نعرض جدول اليوم كله للتجربة */
+  return `<div class="card"><div class="mute">مسجّل دخول باسم</div><b style="font-size:16px">${DRIVERS[S.driver]}</b></div>
+  <h2>رحلاتي القادمة اليوم (${nf(todo.length)})</h2>
+  ${todo.length?todo.map(t=>{
+    const st=S.status[stKey(t,date)]||'idle',n=taken(t,date);
+    return `<div class="card"><div class="row"><b style="font-size:20px">${fmtMin(t.dep)}</b><span class="pill ${st==='started'?'warn':st==='done'?'ok':'gray'}">${st==='started'?'الرحلة شغّالة':st==='done'?'انتهت':'لم تبدأ'}</span></div>
+      <div style="font-weight:700;margin:4px 0">${route(t)}</div>
+      <div class="mute" style="margin-bottom:8px">${UNIS[t.u].short} · ${busLbl(t)} · ${nf(n)} راكب من ${nf(t.cap)}</div>
+      ${seatBlock(t,date,false)}
+      <div class="row" style="margin-top:12px;gap:8px">
+        ${st==='idle'?`<button class="btn block" data-act="tstart" data-v="${t.id}">▶ بدء الرحلة</button>`:st==='started'?`<button class="btn warn block" data-act="tend" data-v="${t.id}">■ إنهاء الرحلة</button>`:''}
+        <button class="btn alt block" data-act="opentrip" data-v="${t.id}">📷 مسح الركاب</button>
+      </div></div>`}).join(''):'<div class="card mute">لا توجد رحلات متبقية اليوم</div>'}`;
+}
+function viewDPax(){
+  const date=dayISO(0);
+  const opts=TRIPS.filter(t=>drvOf(t.bus)===S.driver&&okOn(t,date));
+  if(!scanTrip||!tripById(scanTrip))scanTrip=(opts[0]||TRIPS[0]).id;
+  const t=tripById(scanTrip),n=taken(t,date);
+  const mineIn=S.scans.find(x=>x.ok&&x.trip===t.id&&x.date===date&&x.kind!=='out');
+  const mineOut=S.scans.find(x=>x.ok&&x.trip===t.id&&x.date===date&&x.kind==='out');
+  const booked=S.bookings.find(b=>b.trip===t.id&&b.date===date);
+  const off=hash(t.id)%16,show=Math.min(n,12);
+  return `<div class="card"><div class="mute" style="margin-bottom:6px">الرحلة</div>
+    <select data-act="scantrip">${opts.slice(0,40).map(o=>`<option value="${o.id}" ${o.id===scanTrip?'selected':''}>${o.dir==='to'?'ذهاب':'عودة'} ${fmtMin(o.dep)} – ${UNIS[o.u].short} – ${PICKUPS[o.pi].split(' ')[0]}</option>`).join('')}</select>
+    <div style="margin-top:12px">${seatBlock(t,date,false)}</div></div>
+  <h2>قائمة الركاب</h2>
+  <div class="card">
+    ${(booked||mineIn)?`<div class="log"><span class="dot ${mineIn?'':'bad'}" style="${mineIn?'':'background:var(--accent)'}"></span><div style="flex:1"><b>${S.student.name}</b><div class="mute">${mineIn?'دخل '+new Date(mineIn.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'محجوز – لم يركب بعد'}${mineOut?' · خرج '+new Date(mineOut.ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):''}</div></div></div>`:''}
+    ${Array.from({length:show},(_,i)=>`<div class="log"><span class="dot" style="background:#b8c2d6"></span><div style="flex:1">${NAMES[(off+i)%16]}<div class="mute">محجوز</div></div></div>`).join('')}
+    ${n>show?`<div class="mute" style="padding-top:8px">+ ${nf(n-show)} راكب آخر</div>`:''}
+    ${n===0?'<div class="mute">لا يوجد ركاب</div>':''}
+  </div>`;
+}
+
+/* ============ شاشات صاحب الشركة ============ */
+function viewODash(){
+  const date=dayISO(0);
+  let tot=0,cap=0;const byU={};
+  TRIPS.filter(t=>okOn(t,date)).forEach(t=>{const n=taken(t,date);tot+=n;cap+=t.cap;const u=byU[t.u]=byU[t.u]||{n:0,c:0};u.n+=n;u.c+=t.cap});
+  const subs={daily:38,monthly:214,term:96};
+  const rev=Object.keys(subs).reduce((a,k)=>a+subs[k]*price(k),0);
+  const going=340+hash(date)%100+(S.going[date]===true?1:0);
+  const nowM=nowMin();
+  const hot=TRIPS.filter(t=>okOn(t,date)&&t.dep>nowM&&left(t,date)<=3&&left(t,date)>=0).slice(0,5);
+  const low=TRIPS.filter(t=>okOn(t,date)&&t.dep>nowM&&taken(t,date)/t.cap<0.4).slice(0,5);
+  const row=t=>`<div class="log"><div style="flex:1"><b>${fmtMin(t.dep)}</b> · ${route(t)}<div class="mute">${busLbl(t)} · ${DRIVERS[drvOf(t.bus)]||'كابتن المؤجِّر'} · ${nf(taken(t,date))}/${nf(t.cap)}</div></div></div>`;
+  return `<div class="kpi">
+    <div class="card"><span class="mute">طلاب رايحين اليوم</span><b>${nf(going)}</b></div>
+    <div class="card"><span class="mute">نسبة الإشغال</span><b>${nf(Math.round(tot/cap*100))}٪</b></div>
+    <div class="card"><span class="mute">اشتراكات فعّالة</span><b>${nf(Object.values(subs).reduce((a,b)=>a+b,0)+(subActive()?1:0))}</b></div>
+    <div class="card"><span class="mute">إيراد الاشتراكات</span><b>${nf(rev+(subActive()?S.sub.paid:0))} ج</b></div></div>
+  ${(()=>{const rt=S.rentals.filter(r=>r.date===date);return rt.length?`<div class="card" style="background:#fff8e6"><div class="row"><b>🚌 باصات مستأجرة اليوم: ${nf(rt.length)}</b><b>${nf(rt.reduce((a,r)=>a+r.cost,0))} ج</b></div><div class="mute">تكلفة الإيجار اليوم (تفاصيلها في تبويب «مؤجرة»)</div></div>`:''})()}
+  <h2>الإشغال حسب الجامعة اليوم</h2>
+  <div class="card">${Object.entries(byU).map(([k,u])=>{const p=Math.round(u.n/u.c*100);return `<div style="margin-bottom:12px"><div class="row" style="margin-bottom:4px"><b>${UNIS[k].name}</b><span class="mute">${nf(u.n)} / ${nf(u.c)} (${nf(p)}٪)</span></div><div class="bar"><i style="width:${p}%;background:${p>85?'#d63f3f':p>60?'#e08a00':'#14935f'}"></i></div></div>`}).join('')}</div>
+  <h2>⚠ رحلات على وشك الامتلاء</h2><div class="card">${hot.length?hot.map(row).join(''):'<div class="mute">لا يوجد</div>'}</div>
+  <h2>رحلات إشغالها ضعيف (يمكن دمجها)</h2><div class="card">${low.length?low.map(row).join(''):'<div class="mute">لا يوجد</div>'}</div>
+  <h2>الاشتراكات المباعة</h2>
+  <div class="card">${Object.entries(PLANS).map(([k,p])=>`<div class="row" style="padding:5px 0"><span>${p.name}</span><b>${nf(subs[k])} × ${nf(price(k))} ج</b></div>`).join('')}</div>
+  <div class="note">أرقام الاشتراكات والطلاب في هذا العرض تقديرية للتجربة</div>`;
+}
+function viewOFleet(){
+  const date=dayISO(0);
+  return `<h2>الأسطول والكباتن (${nf(BUSES.length)} باص)</h2>
+  ${BUSES.map(b=>{const used=b.trips.reduce((a,t)=>a+taken(t,date),0),capSum=b.trips.reduce((a,t)=>a+t.cap,0);return `<div class="card"><div class="row"><b>باص ${nf(b.bus)} · ${b.cap>=50?'أتوبيس':'ميكروباص'} (${nf(b.cap)} مقعد)</b><span class="pill gray">${nf(b.trips.length)} رحلة</span></div>
+    <div class="mute" style="margin:4px 0 8px">إشغال اليوم ${nf(Math.round(used/capSum*100))}٪</div>
+    <select data-act="assign" data-bus="${b.bus}">${DRIVERS.map((d,i)=>`<option value="${i}" ${i===drvOf(b.bus)?'selected':''}>${d}</option>`).join('')}</select></div>`}).join('')}`;
+}
+function viewORent(){
+  const days=[0,1,2].map(dayISO),fld=(l,h)=>`<div class="mute" style="margin-top:8px">${l}</div>${h}`;
+  const list=S.rentals.map((r,i)=>({r,i})).sort((a,b)=>a.r.date.localeCompare(b.r.date)||a.r.dep-b.r.dep);
+  const today=dayISO(0),totToday=S.rentals.filter(r=>r.date===today).reduce((a,r)=>a+r.cost,0);
+  return `<div class="card" style="background:#fff8e6"><b>باصات مستأجرة لليوم</b><div class="mute">لو الزحمة زادت في يوم، ضيف باص أو ميكروباص مستأجر. بيظهر للطلاب كرحلة إضافية بمقاعدها، وتتحسب تكلفته عليك.</div></div>
+  <div class="card">
+    ${fld('اليوم',`<select id="rd">${days.map((d,i)=>`<option value="${d}">${['اليوم','بكرة','بعد بكرة'][i]} – ${new Date(d).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</option>`).join('')}</select>`)}
+    ${fld('نوع المركبة',`<select id="rt"><option value="14">ميكروباص (١٤ مقعد)</option><option value="28">ميني باص (٢٨ مقعد)</option><option value="50">أتوبيس (٥٠ مقعد)</option></select>`)}
+    ${fld('الجامعة',`<select id="ru">${Object.entries(UNIS).map(([k,u])=>`<option value="${k}" ${k===S.uni?'selected':''}>${u.name}</option>`).join('')}</select>`)}
+    ${fld('الخط',`<select id="rp">${PICKUPS.map((p,i)=>`<option value="${i}">${p}</option>`).join('')}</select>`)}
+    ${fld('الاتجاه',`<select id="rr"><option value="to">ذهاب للجامعة</option><option value="from">عودة من الجامعة</option></select>`)}
+    ${fld('وقت التحرك',`<input id="rm" type="time" value="07:15">`)}
+    ${fld('اسم المؤجِّر / رقم اللوحة',`<input id="rv" placeholder="مثال: مكتب النور – ٤٥٦ ن ص ر">`)}
+    ${fld('تكلفة الإيجار (جنيه)',`<input id="rc" type="number" min="0" inputmode="numeric" placeholder="مثال: 1500">`)}
+    ${fld('الكابتن',`<select id="rdr">${DRIVERS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}<option value="-1">كابتن من المؤجِّر</option></select>`)}
+    <button class="btn warn block" style="margin-top:12px" data-act="rent">➕ إضافة الباص المستأجر</button>
+  </div>
+  <h2>المستأجرة (${nf(S.rentals.length)})${totToday?` · تكلفة اليوم ${nf(totToday)} ج`:''}</h2>
+  <div class="card">${list.length?list.map(({r,i})=>{const t=tripById('R'+r.id);return `<div class="log"><div style="flex:1"><b>${fmtMin(r.dep)}</b> · ${route(r)}<div class="mute">${r.date===today?'اليوم':new Date(r.date).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})} · ${vtype(r.cap)} (${nf(r.cap)}) · ${r.vendor}</div><div class="mute">${DRIVERS[drvOf(r.bus)]||'كابتن المؤجِّر'} · إيجار ${nf(r.cost)} ج · متبقي ${t?nf(left(t,r.date)):'—'} مقعد</div></div><button class="chip" data-act="unrent" data-v="${i}">إلغاء</button></div>`}).join(''):'<div class="mute">لا توجد باصات مستأجرة</div>'}</div>`;
+}
+function viewOFree(){
+  return `<div class="card" style="background:#fff8e6"><b>منح دخول مجاني</b><div class="mute">صلاحية خاصة بصاحب الشركة: تسمح لأي شخص بالركوب بدون دفع. يظهر له الاشتراك فعّالاً بالباركود، ويُسجَّل في سجل المنح.</div></div>
+  <div class="card">
+    <div class="mute">اسم الشخص</div><input id="fn" value="${S.student.name}">
+    <div class="mute" style="margin-top:8px">كود الطالب / الرقم</div><input id="fi" value="${S.student.id}">
+    <div class="mute" style="margin-top:8px">مدة الدخول المجاني</div>
+    <select id="fp">${Object.entries(PLANS).map(([k,p])=>`<option value="${k}">${p.name} (${p.desc})</option>`).join('')}</select>
+    <div class="mute" style="margin-top:8px">الجامعة</div>
+    <select id="fu">${Object.entries(UNIS).map(([k,u])=>`<option value="${k}" ${k===S.uni?'selected':''}>${u.name}</option>`).join('')}</select>
+    <div class="mute" style="margin-top:8px">السبب (اختياري)</div><input id="fr" placeholder="مثال: ابن موظف / ظرف خاص">
+    <button class="btn warn block" style="margin-top:12px" data-act="grant">🎁 منح دخول مجاني</button>
+  </div>
+  <h2>الممنوحون (${nf(S.free.length)})</h2>
+  <div class="card">${S.free.length?S.free.map((g,i)=>`<div class="log"><div style="flex:1"><b>${g.name}</b> <span class="pill ok">مجاني</span><div class="mute">${g.id} · ${PLANS[g.plan].name} · ${UNIS[g.uni].short}</div><div class="mute">حتى ${new Date(g.end).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}${g.reason?' · '+g.reason:''}</div></div><button class="chip" data-act="revoke" data-v="${i}">إلغاء</button></div>`).join(''):'<div class="mute">لم تمنح أحداً بعد</div>'}</div>`;
+}
+function viewOPrices(){
+  return `<h2>أسعار الاشتراكات</h2>
+  ${Object.entries(PLANS).map(([k,p])=>`<div class="card"><div class="row" style="margin-bottom:8px"><b>${p.name}</b><span class="mute">${p.desc}</span></div>
+    <input type="number" min="0" inputmode="numeric" value="${price(k)}" data-act="price" data-k="${k}"></div>`).join('')}
+  <div class="note">أي تعديل في السعر يظهر فوراً في شاشة الطالب (شاشة «الاشتراكات»)</div>`;
+}
+
+function render(){
+  if(S.role!=='student'&&!AUTH[S.role])S.role='student';
+  if(!tabsFor().some(t=>t[0]===S.tab))S.tab=tabsFor()[0][0];
+  if(!served(S.uni,S.pick))S.pick=0;
+  $('#hello').textContent=(S.role==='student'?'أهلاً '+S.student.name.split(' ')[0]:S.role==='driver'?'أهلاً '+DRIVERS[S.driver]:'أهلاً بصاحب الشركة')+' 👋 – '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+  const v={home:viewHome,trips:viewTrips,qr:viewQR,plans:viewPlans,admin:viewAdmin,dtrips:viewDTrips,dpax:viewDPax,odash:viewODash,ofleet:viewOFleet,orent:viewORent,ofree:viewOFree,oprices:viewOPrices}[S.tab]();
+  const m=$('#view');const y=m.scrollTop;m.innerHTML=v;m.scrollTop=y;
+  renderNav();startQrTimer();drawBarcode();save();
+}
+
+/* ============ الإجراءات ============ */
+function doBook(id,date){
+  const t=tripById(id);
+  if(S.bookings.find(b=>b.trip===id&&b.date===date))return;
+  if(left(t,date)<=0)return toast('الرحلة مكتملة','bad');
+  const c=canBook(t,date);
+  if(!c.ok){toast(c.msg,'bad');setTimeout(()=>{S.tab='plans';render()},900);return}
+  S.bookings.push({trip:id,date,at:Date.now()});toast('تم حجز مقعدك ✓ – باقي '+nf(left(t,date))+' مقعد','ok');render();
+}
+function openLogin(){
+  document.querySelectorAll('.overlay').forEach(x=>x.remove());
+  const o=document.createElement('div');o.className='overlay';o.id='ov';
+  o.innerHTML=`<div class="sheet"><div class="row"><b style="font-size:17px">دخول الموظفين</b><button class="chip" data-act="close">✕</button></div>
+   <div class="mute" style="margin-top:10px">الدخول كـ</div><select id="lrole"><option value="driver">كابتن</option><option value="owner">صاحب الشركة</option></select>
+   <div class="mute" style="margin-top:8px">اسم الكابتن (للكباتن فقط)</div><select id="ldrv">${DRIVERS.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select>
+   <div class="mute" style="margin-top:8px">رمز الدخول</div><input id="lcode" type="password" inputmode="numeric" autocomplete="off">
+   <button class="btn block" style="margin-top:14px" data-act="dologin">دخول</button></div>`;
+  $('#app').appendChild(o);
+}
+let lastPlan='monthly';
+function openBuy(plan){
+  lastPlan=plan;const p=PLANS[plan];
+  document.querySelectorAll('.overlay').forEach(x=>x.remove());
+  const o=document.createElement('div');o.className='overlay';o.id='ov';
+  o.innerHTML=`<div class="sheet">
+    <div class="row"><b style="font-size:17px">تأكيد الاشتراك</b><button class="chip" data-act="close">✕</button></div>
+    <div class="card" style="margin:12px 0;background:var(--bg);box-shadow:none"><div class="row"><span>${p.name} · ${UNIS[S.uni].short}</span><b>${nf(price(plan))} جنيه</b></div><div class="mute">يبدأ اليوم ${new Date().toLocaleDateString('ar-EG',{day:'numeric',month:'long'})} وينتهي ${new Date(Date.now()+(p.days-1)*DAY).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}</div></div>
+    <div class="mute">طريقة الدفع</div>
+    <div class="pay">${[['vodafone','فودافون كاش'],['fawry','فوري'],['office','كاش بالمكتب']].map(([k,l])=>`<button class="${S.pay===k?'on':''}" data-act="paym" data-v="${k}">${l}</button>`).join('')}</div>
+    <button class="btn block" data-act="confirmbuy" data-v="${plan}">ادفع وفعّل الاشتراك</button></div>`;
+  $('#app').appendChild(o);
+}
+function doScan(kind){
+  const t=tripById(scanTrip),date=dayISO(0),s=subActive(),ts=Date.now();
+  const ins=x=>x.ok&&x.date===date&&x.kind!=='out';
+  let r;
+  if(!s)r={ok:false,why:'لا يوجد اشتراك فعّال',msg:'الطالب ليس لديه اشتراك فعّال.'};
+  else if(kind==='out'){
+    if(!S.scans.find(x=>ins(x)&&x.trip===t.id))r={ok:false,why:'لم يسجل دخول',msg:'لا يوجد تسجيل دخول لهذا الطالب في هذه الرحلة.'};
+    else if(S.scans.find(x=>x.ok&&x.kind==='out'&&x.trip===t.id&&x.date===date))r={ok:false,why:'تم تسجيل الخروج',msg:'الخروج مسجل مسبقاً.'};
+    else r={ok:true,msg:`${S.student.name} – خروج – ${new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',second:'2-digit'})}`};
+  }
+  else if(s.plan==='daily'&&S.scans.filter(ins).length>=2)r={ok:false,why:'تجاوز رحلتي اليوم',msg:'الاشتراك اليومي يشمل رحلتين فقط.'};
+  else if(S.scans.find(x=>ins(x)&&x.trip===t.id))r={ok:false,why:'تم المسح مسبقاً',msg:'تم تسجيل هذا الطالب في هذه الرحلة من قبل.'};
+  else{
+    const booked=!!S.bookings.find(b=>b.trip===t.id&&b.date===date);
+    if(!booked&&left(t,date)<=0)r={ok:false,why:'الباص مكتمل',msg:'لا توجد مقاعد متاحة وليس لديه حجز.'};
+    else r={ok:true,booked,msg:`${S.student.name} – ${PLANS[s.plan].name} – سُجّل ${new Date(ts).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit',second:'2-digit'})}`};
+  }
+  S.scans.push({trip:t.id,date,ts,ok:r.ok,why:r.why,booked:r.booked,kind});
+  scanRes=r;toast(r.ok?'تم تسجيل الركوب ✓':'مرفوض: '+r.why,r.ok?'ok':'bad');render();
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,v=el.dataset.v;
+  if(['grant','revoke','rent','unrent','reset'].includes(a)&&!AUTH.owner)return toast('هذه الصلاحية لصاحب الشركة فقط','bad');
+  if(a==='tab'){S.tab=v;render();$('#view').scrollTop=0}
+  else if(a==='uni'){S.uni=v;render()}
+  else if(a==='pick'){S.pick=+v;render()}
+  else if(a==='dir'){S.dir=v;render()}
+  else if(a==='day'){S.day=+v;render()}
+  else if(a==='book'){const[id,d]=v.split('|');doBook(id,d)}
+  else if(a==='cancel'){const[id,d]=v.split('|');S.bookings=S.bookings.filter(b=>!(b.trip===id&&b.date===d));toast('تم إلغاء الحجز');render()}
+  else if(a==='buy')openBuy(v);
+  else if(a==='close')$('#ov')?.remove();
+  else if(a==='paym'){S.pay=v;$('#ov').remove();openBuy(lastPlan)}
+  else if(a==='confirmbuy'){$('#ov').remove();subscribe(v);toast('تم تفعيل '+PLANS[v].name+' ✓','ok');S.tab='qr';render()}
+  else if(a==='login')openLogin();
+  else if(a==='dologin'){
+    const role=$('#lrole').value,code=$('#lcode').value.trim(),drv=+$('#ldrv').value;
+    sha(role,code).then(h=>{
+      if(h!==PASSH[role]){toast('الرمز غير صحيح','bad');return}
+      AUTH[role]=true;S.role=role;if(role==='driver')S.driver=drv;
+      const ov=$('#ov');if(ov)ov.remove();
+      S.tab=tabsFor()[0][0];toast('أهلاً بك ✓','ok');render();$('#view').scrollTop=0;
+    }).catch(()=>toast('تعذر التحقق من الرمز – افتح الرابط عبر https','bad'));
+  }
+  else if(a==='logout'){AUTH.driver=AUTH.owner=false;S.role='student';S.tab='home';render();$('#view').scrollTop=0}
+  else if(a==='tstart'){S.status[stKey(tripById(v),dayISO(0))]='started';toast('بدأت الرحلة – رحلة سعيدة 🚌','ok');render()}
+  else if(a==='tend'){S.status[stKey(tripById(v),dayISO(0))]='done';toast('تم إنهاء الرحلة ✓','ok');render()}
+  else if(a==='opentrip'){const t=tripById(v);scanTrip=v;S.uni=t.u;S.pick=t.pi;scanRes=null;S.tab='admin';render()}
+  else if(a==='rent'){
+    const date=$('#rd').value,cap=+$('#rt').value,u=$('#ru').value,pi=+$('#rp').value,dir=$('#rr').value;
+    const tm=$('#rm').value,vendor=$('#rv').value.trim(),costTxt=$('#rc').value,drv=+$('#rdr').value;
+    if(!tm)return toast('اختر وقت التحرك','bad');
+    if(!served(u,pi))return toast('خط '+PICKUPS[pi]+' لا يخدم '+UNIS[u].name,'bad');
+    if(costTxt===''||+costTxt<0)return toast('اكتب تكلفة الإيجار','bad');
+    const[h,m]=tm.split(':').map(Number),n=(S.rentalSeq=(S.rentalSeq||0)+1);
+    const r={id:n,date,u,pi,dir,dep:h*60+m,cap,vendor:vendor||'مؤجِّر',cost:+costTxt,bus:100+n};
+    S.assign[r.bus]=drv;S.rentals.push(r);TRIPS.push(rentalTrip(r));
+    toast('تمت إضافة الباص المستأجر ✓ – ظهر للطلاب كرحلة إضافية','ok');render();
+  }
+  else if(a==='unrent'){const i=+v,r=S.rentals[i],id='R'+r.id,k=TRIPS.findIndex(t=>t.id===id);S.rentals.splice(i,1);if(k>=0)TRIPS.splice(k,1);S.bookings=S.bookings.filter(b=>b.trip!==id);toast('تم إلغاء الباص المستأجر');render()}
+  else if(a==='grant'){
+    const n=$('#fn').value.trim(),id=$('#fi').value.trim();
+    if(!n||!id)return toast('اكتب الاسم والكود','bad');
+    const plan=$('#fp').value,uni=$('#fu').value,p=PLANS[plan];
+    const g={name:n,id,plan,uni,reason:$('#fr').value.trim(),start:dayISO(0),end:dayISO(p.days-1),at:Date.now()};
+    S.free=S.free.filter(x=>x.id!==id);S.free.push(g);
+    if(id===S.student.id)S.sub={plan,start:g.start,end:g.end,uni,paid:0,free:true,at:g.at};
+    toast('تم منح '+n+' دخول مجاني ✓','ok');render();
+  }
+  else if(a==='revoke'){const g=S.free[+v];S.free.splice(+v,1);if(g&&g.id===S.student.id&&S.sub&&S.sub.free)S.sub=null;toast('تم إلغاء الدخول المجاني');render()}
+  else if(a==='scan')doScan(v);
+  else if(a==='going'){S.going[dayISO(0)]=v==='1';toast(v==='1'?'تمام، تم تسجيل إنك رايح الجامعة النهاردة ✓':'تم تسجيل إنك مش رايح النهاردة','ok');render()}
+  else if(a==='reset'){S=defState();scanRes=null;scanTrip=null;toast('تمت إعادة الضبط');render()}
+});
+document.addEventListener('change',e=>{
+  const a=e.target.dataset.act,el=e.target;
+  if(['assign','price'].includes(a)&&!AUTH.owner)return;
+  if(a==='scantrip'){scanTrip=el.value;scanRes=null;render()}
+  else if(a==='assign'){S.assign[el.dataset.bus]=+el.value;toast('تم تعيين الكابتن ✓','ok');render()}
+  else if(a==='drv'){S.driver=+el.value;render()}
+  else if(a==='price'){S.prices[el.dataset.k]=Math.max(0,+el.value||0);toast('تم تحديث السعر ✓','ok');render()}
+});
+/* إصلاح: إعادة فتح نافذة الدفع تحتاج معرفة الخطة */
+render();
+</script>
+</body>
+</html>
